@@ -26,7 +26,10 @@ export default function CheckInBaja({ socio }) {
       {/* 1. Header de Socio */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-slate-800 border border-slate-600 text-slate-300 font-bold text-sm lg:text-base flex items-center justify-center shrink-0">
+          <div
+            translate="no"
+            className="w-12 h-12 rounded-full bg-slate-800 border border-slate-600 text-slate-300 font-bold text-sm lg:text-base flex items-center justify-center shrink-0 notranslate overflow-hidden"
+          >
             {iniciales || 'S'}
           </div>
           <div className="text-left">

@@ -60,7 +60,10 @@ export default function CheckInPermitido({ socio, onReset }) {
       {/* 1. Header de Socio */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-emerald-900/40 border border-[#10B981]/40 text-[#10B981] font-black text-sm lg:text-base flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+          <div
+            translate="no"
+            className="w-12 h-12 rounded-full bg-emerald-900/40 border border-[#10B981]/40 text-[#10B981] font-black text-sm lg:text-base flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.3)] notranslate overflow-hidden"
+          >
             {iniciales || 'S'}
           </div>
           <div className="text-left">

@@ -33,7 +33,10 @@ export default function AdminSidebar() {
       <div className="flex flex-col flex-1 overflow-y-auto custom-scrollbar px-4 py-6">
         {/* Header del Gimnasio */}
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-[#00D2FF] text-black font-extrabold flex items-center justify-center text-lg shadow-lg shadow-cyan-500/20 shrink-0">
+          <div
+            translate="no"
+            className="w-10 h-10 rounded-xl bg-[#00D2FF] text-black font-extrabold flex items-center justify-center text-lg shadow-lg shadow-cyan-500/20 shrink-0 notranslate overflow-hidden"
+          >
             {usuario?.gimnasio_nombre ? usuario.gimnasio_nombre[0].toUpperCase() : 'W'}
           </div>
           <div className="min-w-0">
@@ -74,7 +77,10 @@ export default function AdminSidebar() {
       {/* SECCIÓN INFERIOR FIJA: Perfil del Dueño y Botón Cerrar Sesión */}
       <div className="p-4 border-t border-[#24324D] bg-[#0B111E] shrink-0">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-full bg-[#0066FF] text-white font-bold flex items-center justify-center text-sm shadow-md shrink-0">
+          <div
+            translate="no"
+            className="w-10 h-10 rounded-full bg-[#0066FF] text-white font-bold flex items-center justify-center text-sm shadow-md shrink-0 notranslate overflow-hidden"
+          >
             {iniciales}
           </div>
           <div className="flex-1 min-w-0">

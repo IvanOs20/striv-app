@@ -31,7 +31,10 @@ export default function FilaRecepcionista({
       {/* Columna 1: Avatar y Nombre */}
       <td className="py-4 px-6">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#1E293B] border border-[#3B82F6]/30 text-white font-bold text-xs flex items-center justify-center shrink-0 select-none">
+          <div
+            translate="no"
+            className="w-8 h-8 rounded-full bg-[#1E293B] border border-[#3B82F6]/30 text-white font-bold text-xs flex items-center justify-center shrink-0 select-none notranslate overflow-hidden"
+          >
             {inicial}
           </div>
           <span className="text-slate-100 font-semibold text-sm">

@@ -125,7 +125,10 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
           {isSocio ? (
             <div className="p-4 bg-[#0B111E] border border-[#24324D] rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-purple-600/20 border border-purple-500/30 flex items-center justify-center font-bold text-purple-400">
+                <div
+                  translate="no"
+                  className="w-11 h-11 rounded-full bg-purple-600/20 border border-purple-500/30 flex items-center justify-center font-bold text-purple-400 notranslate overflow-hidden"
+                >
                   {socio.nombre?.substring(0, 2).toUpperCase() || 'SO'}
                 </div>
                 <div>

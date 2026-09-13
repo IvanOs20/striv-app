@@ -56,7 +56,10 @@ export default function CarnetQRCard({ socio = {} }) {
   return (
     <div className={`w-full bg-[#162032] border border-[#24324D] rounded-3xl p-6 flex flex-col items-center shadow-2xl relative overflow-hidden select-none ${borderTopClass}`}>
       {/* 1. Avatar del Socio */}
-      <div className={`w-16 h-16 rounded-full bg-[#0F172A] border-2 flex items-center justify-center text-white font-bold text-lg mb-3 shadow-inner ${avatarBorderClass}`}>
+      <div
+        translate="no"
+        className={`w-16 h-16 rounded-full bg-[#0F172A] border-2 flex items-center justify-center text-white font-bold text-lg mb-3 shadow-inner notranslate overflow-hidden ${avatarBorderClass}`}
+      >
         {iniciales}
       </div>
 

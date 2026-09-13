@@ -75,7 +75,10 @@ export default function FilaGimnasio({
       <td className="px-4 py-3.5 whitespace-nowrap">
         <div className="flex items-center gap-3">
           {/* Avatar con iniciales */}
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-md shadow-blue-500/10">
+          <div
+            translate="no"
+            className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-md shadow-blue-500/10 notranslate overflow-hidden"
+          >
             {gimnasio.nombre?.slice(0, 2).toUpperCase() || 'GM'}
           </div>
 

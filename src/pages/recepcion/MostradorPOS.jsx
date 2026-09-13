@@ -54,6 +54,16 @@ export default function MostradorPOS() {
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [isCierreModalOpen, setIsCierreModalOpen] = useState(false);
 
+  // Consolidación de modales abiertos para gestión de foco del escáner
+  const algunModalAbierto = Boolean(
+    isScannerOpen ||
+    isNuevoSocioModalOpen ||
+    isRenovarModalOpen ||
+    isVisitaModalOpen ||
+    isVentaModalOpen ||
+    isCierreModalOpen
+  );
+
   // 1. Sincronización asíncrona unificada para actualizar el estado de caja y turno
   const recargarCaja = useCallback(async () => {
     try {
@@ -227,6 +237,7 @@ export default function MostradorPOS() {
               onBuscar={handleBuscar}
               onAbrirCamara={() => setIsScannerOpen(true)}
               onReset={handleResetCheckIn}
+              autoFocusActivo={!algunModalAbierto}
             />
             
             {/* Contenedor de la Tarjeta o Terminal Lista con scroll interno solo si es requerido */}

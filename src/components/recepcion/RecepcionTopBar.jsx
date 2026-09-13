@@ -69,7 +69,10 @@ export default function RecepcionTopBar({ resumen = {}, onCerrarTurno }) {
     <header className="min-h-[64px] bg-[#0B111E] border-b border-[#1E293B] px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 select-none shrink-0 sticky top-0 z-30">
       {/* 1. Izquierda: Sucursal, Operador, Botón Salir y Reloj */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0066FF] to-[#00D2FF] text-white font-extrabold flex items-center justify-center text-lg shadow-[0_0_12px_rgba(0,210,255,0.3)] shrink-0">
+        <div
+          translate="no"
+          className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0066FF] to-[#00D2FF] text-white font-extrabold flex items-center justify-center text-lg shadow-[0_0_12px_rgba(0,210,255,0.3)] shrink-0 notranslate overflow-hidden"
+        >
           {inicialGym}
         </div>
         <div className="text-left">

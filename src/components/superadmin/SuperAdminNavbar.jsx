@@ -60,7 +60,10 @@ export default function SuperAdminNavbar({ onOpenAltaModal }) {
 
         {/* Usuario Super Admin */}
         <div className="hidden md:flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#8B5CF6] text-white font-bold flex items-center justify-center text-xs shadow-md select-none shrink-0">
+          <div
+            translate="no"
+            className="w-9 h-9 rounded-full bg-[#8B5CF6] text-white font-bold flex items-center justify-center text-xs shadow-md select-none shrink-0 notranslate overflow-hidden"
+          >
             SA
           </div>
           <div className="flex flex-col text-left">

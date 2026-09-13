@@ -24,7 +24,10 @@ export default function FilaSocio({ socio, onDarDeBaja }) {
       {/* Columna 1: Nombre con Avatar de Inicial */}
       <td className="px-6 py-4 whitespace-nowrap">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#1E293B] border border-[#24324D] flex items-center justify-center font-bold text-xs text-cyan-400 select-none">
+          <div
+            translate="no"
+            className="w-9 h-9 rounded-full bg-[#1E293B] border border-[#24324D] flex items-center justify-center font-bold text-xs text-cyan-400 select-none notranslate overflow-hidden"
+          >
             {inicial}
           </div>
           <span className="font-medium text-white text-sm">{nombre}</span>

@@ -51,7 +51,10 @@ export default function CheckInVencido({ socio, onRenovar, onVisita }) {
       {/* 1. Header de Socio */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-red-900/40 border border-[#EF4444]/40 text-[#EF4444] font-black text-sm lg:text-base flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(239,68,68,0.3)]">
+          <div
+            translate="no"
+            className="w-12 h-12 rounded-full bg-red-900/40 border border-[#EF4444]/40 text-[#EF4444] font-black text-sm lg:text-base flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(239,68,68,0.3)] notranslate overflow-hidden"
+          >
             {iniciales || 'S'}
           </div>
           <div className="text-left">

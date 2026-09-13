@@ -132,7 +132,10 @@ export default function RenovarSuscripcionModal({
 
         {/* Tarjeta del Gimnasio */}
         <div className="bg-[#0D1524] border border-[#24324D] rounded-xl p-3.5 flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0055D4] via-[#0066FF] to-[#00D2FF] flex items-center justify-center font-bold text-white text-xs shrink-0 shadow-sm">
+          <div
+            translate="no"
+            className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0055D4] via-[#0066FF] to-[#00D2FF] flex items-center justify-center font-bold text-white text-xs shrink-0 shadow-sm notranslate overflow-hidden"
+          >
             {getInitials(gimnasio.nombre)}
           </div>
           <div className="flex flex-col truncate">
