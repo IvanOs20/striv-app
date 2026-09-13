@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Degradado principal cian STRYV -->
+    <linearGradient id="stryvCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="45%" stop-color="#00D2FF" />
+      <stop offset="100%" stop-color="#0066FF" />
+    </linearGradient>
+
+    <!-- Degradado secundario de contraste -->
+    <linearGradient id="stryvDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162032" />
+      <stop offset="100%" stop-color="#0B111E" />
+    </linearGradient>
+
+    <!-- Resplandor sutil -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#00D2FF" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Contenedor base cuadrado redondeado con estética de app moderna -->
+  <rect width="512" height="512" rx="128" fill="url(#stryvDark)" />
+  <rect width="504" height="504" x="4" y="4" rx="124" fill="none" stroke="#00D2FF" stroke-width="6" stroke-opacity="0.25" />
+
+  <!-- Monograma geométrico dinámico 'S' STRYV (Vector deportivo y de alto rendimiento) -->
+  <g filter="url(#glow)">
+    <!-- Ala superior de la 'S' -->
+    <path 
+      d="M 155 145 H 345 C 375 145 395 168 390 198 L 382 235 C 378 252 363 265 345 265 H 230 L 210 290 H 325 C 342 290 355 303 350 320 L 340 355 H 280 L 290 325 H 180 C 150 325 130 302 135 272 L 143 235 C 147 218 162 205 180 205 H 295 L 315 180 H 200 C 183 180 170 167 175 150 Z" 
+      fill="url(#stryvCyan)" 
+    />
+    <!-- Corte angular de fuerza y movimiento -->
+    <polygon points="345,145 365,145 325,205 305,205" fill="#FFFFFF" opacity="0.3" />
+    <polygon points="170,355 150,355 190,295 210,295" fill="#00D2FF" opacity="0.5" />
+  </g>
+</svg>
