@@ -245,9 +245,14 @@ export default function MostradorPOS() {
               <CheckInDisplay
                 socio={socioActual}
                 onReset={handleResetCheckIn}
-                onRenovar={() => setIsRenovarModalOpen(true)}
-                onVisita={() => {
-                  setSocioParaVisita(socioActual);
+                onRenovar={(socioParaRenovar) => {
+                  if (socioParaRenovar) {
+                    setSocioActual(socioParaRenovar);
+                  }
+                  setIsRenovarModalOpen(true);
+                }}
+                onVisita={(socioVisita) => {
+                  setSocioParaVisita(socioVisita || socioActual);
                   setIsVisitaModalOpen(true);
                 }}
               />
@@ -330,6 +335,13 @@ export default function MostradorPOS() {
             if (nuevoSocio) {
               setSocioActual(nuevoSocio);
               setEstadoSocio('activo');
+            }
+          }}
+          onAbrirRenovacion={(socioExistente) => {
+            setIsNuevoSocioModalOpen(false);
+            if (socioExistente) {
+              setSocioActual(socioExistente);
+              setIsRenovarModalOpen(true);
             }
           }}
         />

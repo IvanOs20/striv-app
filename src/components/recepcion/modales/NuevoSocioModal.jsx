@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { X, Loader2, Copy, Check, Share2, UserCheck } from 'lucide-react';
+import { X, Loader2, Copy, Check, Share2, UserCheck, AlertTriangle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { recepcionApi } from '../../../api/recepcion.api';
 
 /**
- * Modal para registrar un nuevo socio con cobro de membresía y entrega de carnet digital
+ * Modal para registrar un nuevo socio con cobro de membresía,
+ * entrega de carnet digital y resolución de conflicto de socio duplicado (HTTP 409).
  *
  * @param {{
  *   isOpen: boolean,
  *   planes: Array<object>,
  *   onClose: () => void,
- *   onSuccess: (data: object) => void
+ *   onSuccess?: (data: object) => void,
+ *   onSocioCreado?: (data: object) => void,
+ *   onAbrirRenovacion?: (socio: object) => void,
+ *   onRenovarSocioExistente?: (socio: object) => void
  * }} props
  */
 export default function NuevoSocioModal({
@@ -19,21 +23,30 @@ export default function NuevoSocioModal({
   onClose,
   onSuccess,
   onSocioCreado,
+  onAbrirRenovacion,
+  onRenovarSocioExistente,
 }) {
   if (!isOpen) return null;
 
   const handleSuccess = onSuccess || onSocioCreado;
+  const handleAbrirRenovacion = onAbrirRenovacion || onRenovarSocioExistente;
 
   return (
     <NuevoSocioModalContent
       planes={planes}
       onClose={onClose}
       onSuccess={handleSuccess}
+      onAbrirRenovacion={handleAbrirRenovacion}
     />
   );
 }
 
-function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
+function NuevoSocioModalContent({
+  planes = [],
+  onClose,
+  onSuccess,
+  onAbrirRenovacion,
+}) {
   const listaPlanes = Array.isArray(planes) ? planes : [];
   const planesActivos = listaPlanes.filter((p) => p.activo !== false);
 
@@ -43,6 +56,7 @@ function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
   const [metodoPago, setMetodoPago] = useState('efectivo');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socioExitoso, setSocioExitoso] = useState(null);
+  const [duplicadoConflict, setDuplicadoConflict] = useState(null);
   const [copiado, setCopiado] = useState(false);
 
   // Derivación directa y segura del plan seleccionado
@@ -69,6 +83,8 @@ function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
 
     try {
       setIsSubmitting(true);
+      setDuplicadoConflict(null);
+
       const res = await recepcionApi.registrarNuevoSocio({
         nombre: nombreLimpio,
         telefono: telefono ? telefono.replace(/\D/g, '') : null,
@@ -91,6 +107,28 @@ function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
       }
     } catch (err) {
       console.error('Error al registrar nuevo socio:', err);
+      const isConflict =
+        err.response?.status === 409 ||
+        err.response?.data?.codigo === 'SOCIO_YA_EXISTE';
+
+      const socioExistente =
+        err.response?.data?.data?.socio_existente ||
+        err.response?.data?.socio_existente;
+
+      if (isConflict && socioExistente) {
+        const msg =
+          err.response?.data?.error ||
+          err.response?.data?.mensaje ||
+          `El teléfono ya pertenece a ${socioExistente.nombre}.`;
+
+        setDuplicadoConflict({
+          socio: socioExistente,
+          mensaje: msg,
+        });
+        toast.warning(`El teléfono ya pertenece a ${socioExistente.nombre}.`);
+        return;
+      }
+
       const msg =
         err.response?.data?.mensaje ||
         err.response?.data?.error ||
@@ -170,7 +208,7 @@ function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
           </button>
         </div>
 
-        {/* Vista Post-Registro con Carnet Digital */}
+        {/* 1. Vista Post-Registro con Carnet Digital */}
         {socioExitoso ? (
           <div className="mt-4 flex-1 flex flex-col min-h-0 overflow-y-auto custom-scrollbar space-y-3.5 pr-1">
             <div className="p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-2xl text-center space-y-2 shrink-0">
@@ -249,8 +287,68 @@ function NuevoSocioModalContent({ planes = [], onClose, onSuccess }) {
               Listo / Cerrar
             </button>
           </div>
+        ) : duplicadoConflict ? (
+          /* 2. Vista de Conflicto de Duplicado (HTTP 409) */
+          <div className="mt-4 flex-1 flex flex-col space-y-4 animate-in fade-in duration-150">
+            <div className="p-4 bg-amber-950/40 border-2 border-amber-500/50 rounded-2xl text-left space-y-3 shadow-lg shadow-amber-950/40">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.2)]">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white">
+                    Socio ya Registrado
+                  </h3>
+                  <p className="text-xs text-amber-200/90 mt-0.5 leading-relaxed">
+                    {duplicadoConflict.mensaje || `El teléfono ya pertenece a un socio existente.`}
+                  </p>
+                </div>
+              </div>
+
+              {/* Ficha del Socio Existente */}
+              <div className="bg-[#0B111E] border border-[#24324D] rounded-xl p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-white block truncate">
+                    {duplicadoConflict.socio?.nombre}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
+                    <span>ID #{String(duplicadoConflict.socio?.id || '0000').slice(-4)}</span>
+                    {duplicadoConflict.socio?.telefono && <span>· Tel: {duplicadoConflict.socio.telefono}</span>}
+                  </span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30 shrink-0">
+                  {duplicadoConflict.socio?.estado || 'Registrado'}
+                </span>
+              </div>
+            </div>
+
+            {/* Acciones de Resolución de Conflicto */}
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof onAbrirRenovacion === 'function') {
+                    onAbrirRenovacion(duplicadoConflict.socio);
+                  }
+                  onClose();
+                }}
+                className="w-full py-3.5 px-4 rounded-xl bg-[#0066FF] hover:bg-[#0055D4] active:scale-[0.99] text-white font-bold text-xs tracking-wide transition-all shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>Renovar Membresía de este Socio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDuplicadoConflict(null)}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#0B111E] hover:bg-[#162032] border border-[#24324D] text-slate-300 font-semibold text-xs transition-colors cursor-pointer text-center"
+              >
+                Corregir Teléfono / Reintentar
+              </button>
+            </div>
+          </div>
         ) : (
-          /* Formulario de Registro */
+          /* 3. Formulario Normal de Registro */
           <form onSubmit={handleSubmit} className="mt-4 flex-1 flex flex-col min-h-0 space-y-3.5">
             {/* Campos de texto compactos */}
             <div className="shrink-0">
