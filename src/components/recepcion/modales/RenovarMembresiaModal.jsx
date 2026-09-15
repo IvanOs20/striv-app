@@ -139,7 +139,7 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
@@ -215,9 +215,8 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
                     {esVigente ? 'Vence el' : 'Venció el'}
                   </span>
                   <span
-                    className={`text-xs font-semibold font-mono ${
-                      esVigente ? 'text-emerald-400' : 'text-amber-400'
-                    }`}
+                    className={`text-xs font-semibold font-mono ${esVigente ? 'text-emerald-400' : 'text-amber-400'
+                      }`}
                   >
                     {fechaAnterior}
                   </span>
@@ -258,11 +257,10 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
                         key={p.id}
                         type="button"
                         onClick={() => handleSeleccionarPlan(p)}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                          seleccionado
-                            ? 'border-[#0066FF] bg-[#0066FF]/15 shadow-sm shadow-blue-500/20 ring-1 ring-[#0066FF]'
-                            : 'border-[#24324D] bg-[#0B111E]/80 hover:border-slate-500 hover:bg-[#0B111E]'
-                        }`}
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${seleccionado
+                          ? 'border-[#0066FF] bg-[#0066FF]/15 shadow-sm shadow-blue-500/20 ring-1 ring-[#0066FF]'
+                          : 'border-[#24324D] bg-[#0B111E]/80 hover:border-slate-500 hover:bg-[#0B111E]'
+                          }`}
                       >
                         <span className="font-semibold text-white text-xs truncate block w-full">
                           {p.nombre}
@@ -287,24 +285,22 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
               <button
                 type="button"
                 onClick={() => setMetodoPago('efectivo')}
-                className={`py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  metodoPago === 'efectivo'
-                    ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-400 shadow-sm'
-                    : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
-                }`}
+                className={`py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${metodoPago === 'efectivo'
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-400 shadow-sm'
+                  : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
+                  }`}
               >
-                💵 Efectivo
+                Efectivo
               </button>
               <button
                 type="button"
                 onClick={() => setMetodoPago('transferencia')}
-                className={`py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  metodoPago === 'transferencia'
-                    ? 'border-purple-500/60 bg-purple-500/15 text-purple-400 shadow-sm'
-                    : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
-                }`}
+                className={`py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${metodoPago === 'transferencia'
+                  ? 'border-purple-500/60 bg-purple-500/15 text-purple-400 shadow-sm'
+                  : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
+                  }`}
               >
-                📱 Transferencia
+                Transferencia
               </button>
             </div>
           </div>

@@ -192,8 +192,8 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
                 type="button"
                 onClick={() => setMetodoPago('efectivo')}
                 className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${metodoPago === 'efectivo'
-                    ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-950/20'
-                    : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
+                  ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-950/20'
+                  : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
                   }`}
               >
                 <Banknote className="w-4 h-4" />
@@ -204,8 +204,8 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
                 type="button"
                 onClick={() => setMetodoPago('transferencia')}
                 className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${metodoPago === 'transferencia'
-                    ? 'bg-purple-500/10 border-purple-500 text-purple-400 shadow-md shadow-purple-950/20'
-                    : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
+                  ? 'bg-purple-500/10 border-purple-500 text-purple-400 shadow-md shadow-purple-950/20'
+                  : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
                   }`}
               >
                 <ArrowRightLeft className="w-4 h-4" />
