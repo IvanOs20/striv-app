@@ -34,15 +34,17 @@ function formatearFecha(fechaStr) {
  *   onReset: () => void
  * }} props
  */
-export default function CheckInPermitido({ socio, onReset }) {
-  // Temporizador de 6 segundos para regresar a Idle
+export default function CheckInPermitido({ socio, onReset, pausado = false }) {
+  // Temporizador de 6 segundos para regresar a Idle (se pausa si hay modales abiertos)
   useEffect(() => {
+    if (pausado) return;
+
     const timer = setTimeout(() => {
       onReset();
     }, 6000);
 
     return () => clearTimeout(timer);
-  }, [onReset, socio]);
+  }, [onReset, socio, pausado]);
 
   const nombre = socio.nombre || 'Socio';
   const iniciales = nombre

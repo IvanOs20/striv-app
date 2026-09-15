@@ -48,6 +48,7 @@ export default function MostradorPOS() {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isNuevoSocioModalOpen, setIsNuevoSocioModalOpen] = useState(false);
   const [isRenovarModalOpen, setIsRenovarModalOpen] = useState(false);
+  const [socioParaRenovar, setSocioParaRenovar] = useState(null);
   const [isVisitaModalOpen, setIsVisitaModalOpen] = useState(false);
   const [socioParaVisita, setSocioParaVisita] = useState(null);
   const [isVentaModalOpen, setIsVentaModalOpen] = useState(false);
@@ -245,16 +246,15 @@ export default function MostradorPOS() {
               <CheckInDisplay
                 socio={socioActual}
                 onReset={handleResetCheckIn}
-                onRenovar={(socioParaRenovar) => {
-                  if (socioParaRenovar) {
-                    setSocioActual(socioParaRenovar);
-                  }
+                onRenovar={(socio) => {
+                  setSocioParaRenovar(socio || socioActual);
                   setIsRenovarModalOpen(true);
                 }}
                 onVisita={(socioVisita) => {
                   setSocioParaVisita(socioVisita || socioActual);
                   setIsVisitaModalOpen(true);
                 }}
+                pausado={algunModalAbierto}
               />
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function MostradorPOS() {
           onAbrirRenovacion={(socioExistente) => {
             setIsNuevoSocioModalOpen(false);
             if (socioExistente) {
-              setSocioActual(socioExistente);
+              setSocioParaRenovar(socioExistente);
               setIsRenovarModalOpen(true);
             }
           }}
@@ -351,8 +351,11 @@ export default function MostradorPOS() {
       {isRenovarModalOpen && (
         <RenovarMembresiaModal
           isOpen={isRenovarModalOpen}
-          onClose={() => setIsRenovarModalOpen(false)}
-          socio={socioActual}
+          onClose={() => {
+            setIsRenovarModalOpen(false);
+            setSocioParaRenovar(null);
+          }}
+          socio={socioParaRenovar}
           planes={catalogos.planes}
           onSuccess={async (socioActualizado) => {
             await recargarCaja();
@@ -362,6 +365,7 @@ export default function MostradorPOS() {
             } else {
               handleResetCheckIn();
             }
+            setSocioParaRenovar(null);
           }}
         />
       )}

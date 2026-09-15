@@ -18,6 +18,7 @@ export default function CheckInDisplay({
   onReset,
   onRenovar,
   onVisita,
+  pausado = false,
 }) {
   if (!socio) {
     return <CheckInIdle />;
@@ -39,7 +40,7 @@ export default function CheckInDisplay({
 
   // 3. Renderizado del semáforo
   if (esVigente) {
-    return <CheckInPermitido socio={socio} onReset={onReset} />;
+    return <CheckInPermitido socio={socio} onReset={onReset} pausado={pausado} />;
   }
 
   return (
