@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { Loader2, UserPlus, Ticket } from 'lucide-react';
-import { 
+import {
   recepcionApi,
-  buscarSocio 
+  buscarSocio
 } from '../../api/recepcion.api';
 
 // Subcomponentes del TopBar
@@ -228,7 +228,7 @@ export default function MostradorPOS() {
 
       {/* 2. Área principal dividida a dos columnas ajustada a la altura restante */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 min-h-0 overflow-hidden">
-        
+
         {/* Columna Izquierda (Acceso y Socios - 5 columnas) */}
         <div className="lg:col-span-5 flex flex-col justify-between h-full min-h-0">
           {/* Zona Superior: Input de búsqueda/escáner + Tarjeta de Validación */}
@@ -240,7 +240,7 @@ export default function MostradorPOS() {
               onReset={handleResetCheckIn}
               autoFocusActivo={!algunModalAbierto}
             />
-            
+
             {/* Contenedor de la Tarjeta o Terminal Lista con scroll interno solo si es requerido */}
             <div className="flex-1 min-h-0 flex flex-col">
               <CheckInDisplay
@@ -279,7 +279,7 @@ export default function MostradorPOS() {
               className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:from-[#6D28D9] hover:to-[#7C3AED] active:scale-[0.99] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-500/10"
             >
               <Ticket className="w-4 h-4" />
-              <span>🎟️ Cobro de Visita General ($50 MXN)</span>
+              <span>Cobro de Visita General</span>
             </button>
           </div>
         </div>
