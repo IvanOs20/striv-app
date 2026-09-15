@@ -408,11 +408,10 @@ function NuevoSocioModalContent({
                           key={plan.id}
                           type="button"
                           onClick={() => setPlanIdSeleccionado(plan.id)}
-                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                            seleccionado
-                              ? 'border-[#0066FF] bg-[#0066FF]/15 shadow-sm shadow-blue-500/20'
-                              : 'border-[#24324D] bg-[#0B111E]/70 hover:border-slate-500 hover:bg-[#0B111E]'
-                          }`}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${seleccionado
+                            ? 'border-[#0066FF] bg-[#0066FF]/15 shadow-sm shadow-blue-500/20'
+                            : 'border-[#24324D] bg-[#0B111E]/70 hover:border-slate-500 hover:bg-[#0B111E]'
+                            }`}
                         >
                           <span className="font-semibold text-white text-xs truncate block w-full">
                             {plan.nombre}
@@ -437,24 +436,22 @@ function NuevoSocioModalContent({
                 <button
                   type="button"
                   onClick={() => setMetodoPago('efectivo')}
-                  className={`py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    metodoPago === 'efectivo'
-                      ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
-                      : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
-                  }`}
+                  className={`py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${metodoPago === 'efectivo'
+                    ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
+                    : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
+                    }`}
                 >
-                  💵 Efectivo
+                  Efectivo
                 </button>
                 <button
                   type="button"
                   onClick={() => setMetodoPago('transferencia')}
-                  className={`py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    metodoPago === 'transferencia'
-                      ? 'border-purple-500/50 bg-purple-500/10 text-purple-400'
-                      : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
-                  }`}
+                  className={`py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${metodoPago === 'transferencia'
+                    ? 'border-purple-500/50 bg-purple-500/10 text-purple-400'
+                    : 'border-[#24324D] bg-[#0B111E] text-slate-400 hover:text-white'
+                    }`}
                 >
-                  📱 Transferencia
+                  Transferencia
                 </button>
               </div>
             </div>
