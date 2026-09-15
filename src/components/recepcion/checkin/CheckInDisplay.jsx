@@ -48,6 +48,8 @@ export default function CheckInDisplay({
       socio={socio}
       onRenovar={onRenovar}
       onVisita={onVisita}
+      onReset={onReset}
+      pausado={pausado}
     />
   );
 }

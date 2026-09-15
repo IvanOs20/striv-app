@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { X, RefreshCw, Ticket } from 'lucide-react';
 
 /**
@@ -31,10 +32,28 @@ function formatearFecha(fechaStr) {
  *     dias_vencido?: number
  *   },
  *   onRenovar: (socio: object) => void,
- *   onVisita: (socio: object) => void
+ *   onVisita: (socio: object) => void,
+ *   onReset: () => void,
+ *   pausado?: boolean
  * }} props
  */
-export default function CheckInVencido({ socio, onRenovar, onVisita }) {
+export default function CheckInVencido({
+  socio,
+  onRenovar,
+  onVisita,
+  onReset,
+  pausado = false,
+}) {
+  // Temporizador de 6 segundos para regresar a Idle (se pausa si hay modales abiertos)
+  useEffect(() => {
+    if (pausado || typeof onReset !== 'function') return;
+
+    const timer = setTimeout(() => {
+      onReset();
+    }, 6000);
+
+    return () => clearTimeout(timer);
+  }, [onReset, socio, pausado]);
   const nombre = socio.nombre || 'Socio';
   const iniciales = nombre
     .split(' ')
