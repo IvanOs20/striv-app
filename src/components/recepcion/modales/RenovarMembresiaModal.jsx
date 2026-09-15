@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Loader2, RefreshCw, DollarSign, AlertCircle } from 'lucide-react';
+import { X, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { recepcionApi } from '../../../api/recepcion.api';
 
@@ -65,7 +65,6 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
     null;
 
   const [planIdSeleccionado, setPlanIdSeleccionado] = useState(planInicial?.id || '');
-  const [monto, setMonto] = useState(planInicial?.precio !== undefined ? String(planInicial.precio) : '');
   const [metodoPago, setMetodoPago] = useState('efectivo');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -73,17 +72,10 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
   const planSeleccionado =
     planesActivos.find((p) => String(p.id) === String(planIdSeleccionado)) || planInicial;
 
-  // Al cambiar de plan, sincronizar el monto editable con el precio del plan
   const handleSeleccionarPlan = (plan) => {
     setPlanIdSeleccionado(plan.id);
-    setMonto(plan.precio !== undefined ? String(plan.precio) : '');
     setErrorMsg(null);
   };
-
-  const montoNumerico = parseFloat(monto);
-  const precioCobroVisual = !isNaN(montoNumerico)
-    ? montoNumerico.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    : Number(planSeleccionado?.precio || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const nombre = socio.nombre || 'Socio';
   const iniciales = nombre
@@ -95,6 +87,14 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
   const idCorto = String(socio.id || '0000').slice(-4);
   const fechaAnterior = formatearFecha(socio.fecha_vencimiento);
 
+  // Normalización y cálculo de vigencia dinámico
+  const hoyStr = new Date().toISOString().split('T')[0];
+  const fechaVencStr = socio.fecha_vencimiento ? String(socio.fecha_vencimiento).split('T')[0] : null;
+
+  const esVigente = socio.esta_vigente !== undefined
+    ? Boolean(socio.esta_vigente)
+    : Boolean(fechaVencStr && fechaVencStr >= hoyStr);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -105,22 +105,12 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
       return;
     }
 
-    if (monto !== '' && (isNaN(montoNumerico) || montoNumerico < 0)) {
-      setErrorMsg('El monto a cobrar debe ser un número válido mayor o igual a 0.');
-      toast.error('Monto de cobro inválido');
-      return;
-    }
-
     try {
       setIsSubmitting(true);
       const payload = {
         plan_id: planSeleccionado.id,
         metodo_pago: metodoPago,
       };
-
-      if (!isNaN(montoNumerico) && montoNumerico >= 0) {
-        payload.monto_personalizado = montoNumerico;
-      }
 
       const res = await recepcionApi.renovarMembresia(socio.id, payload);
 
@@ -218,12 +208,27 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
               </div>
             </div>
 
-            {socio.fecha_vencimiento && (
-              <div className="text-right shrink-0">
-                <span className="text-[10px] text-slate-400 block uppercase font-mono">Venció el</span>
-                <span className="text-xs font-semibold text-amber-400 font-mono">{fechaAnterior}</span>
-              </div>
-            )}
+            <div className="text-right shrink-0">
+              {socio.fecha_vencimiento ? (
+                <>
+                  <span className="text-[10px] text-slate-400 block uppercase font-mono">
+                    {esVigente ? 'Vence el' : 'Venció el'}
+                  </span>
+                  <span
+                    className={`text-xs font-semibold font-mono ${
+                      esVigente ? 'text-emerald-400' : 'text-amber-400'
+                    }`}
+                  >
+                    {fechaAnterior}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[10px] text-slate-400 block uppercase font-mono">Vigencia</span>
+                  <span className="text-xs font-medium text-slate-400 font-mono">Sin registro</span>
+                </>
+              )}
+            </div>
           </div>
 
           {/* Selector de Planes */}
@@ -242,7 +247,7 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
                 </p>
               </div>
             ) : (
-              <div className="max-h-44 overflow-y-auto pr-1.5 custom-scrollbar">
+              <div className="max-h-60 overflow-y-auto pr-1.5 custom-scrollbar">
                 <div className="grid grid-cols-2 gap-2">
                   {planesActivos.map((p) => {
                     const seleccionado = String(p.id) === String(planSeleccionado?.id);
@@ -271,32 +276,6 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Monto Editable */}
-          <div className="shrink-0">
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Monto a Cobrar (MXN) *
-              </label>
-              <span className="text-[11px] text-slate-500 font-mono">
-                {planSeleccionado?.precio !== undefined && montoNumerico !== Number(planSeleccionado.precio) ? '(Monto ajustado)' : '(Precio oficial)'}
-              </span>
-            </div>
-            <div className="relative">
-              <DollarSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={monto}
-                onChange={(e) => setMonto(e.target.value)}
-                disabled={isSubmitting || !planSeleccionado}
-                placeholder="0.00"
-                className="w-full bg-[#0B111E] border border-[#24324D] rounded-xl py-2.5 pl-9 pr-4 text-sm font-bold font-mono text-white placeholder-slate-500 focus:outline-none focus:border-[#00D2FF] transition-colors"
-              />
-            </div>
           </div>
 
           {/* Selector de Método de Pago */}
@@ -334,7 +313,7 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
           <div className="pt-2 shrink-0">
             <button
               type="submit"
-              disabled={isSubmitting || !planSeleccionado || isNaN(montoNumerico) || montoNumerico < 0}
+              disabled={isSubmitting || !planSeleccionado}
               className="w-full py-3.5 rounded-xl bg-[#0066FF] hover:bg-[#0055D4] active:scale-[0.99] text-white font-bold text-xs tracking-wide transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
@@ -344,7 +323,7 @@ function RenovarMembresiaModalContent({ socio, planes = [], onClose, onSuccess }
                 </>
               ) : (
                 <span>
-                  Confirmar Renovación · ${precioCobroVisual} MXN
+                  Confirmar Renovación · ${Number(planSeleccionado?.precio || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN
                 </span>
               )}
             </button>
