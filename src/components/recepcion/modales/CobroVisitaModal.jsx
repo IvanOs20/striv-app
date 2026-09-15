@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { 
-  X, 
-  Ticket, 
-  Banknote, 
-  ArrowRightLeft, 
-  Loader2, 
-  User, 
-  DollarSign, 
-  AlertCircle 
+import {
+  X,
+  Ticket,
+  Banknote,
+  ArrowRightLeft,
+  Loader2,
+  User,
+  DollarSign,
+  AlertCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { recepcionApi } from '../../../api/recepcion.api';
@@ -76,13 +76,13 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
   const isFormValid = monto !== '' && Number(monto) > 0 && (isSocio || nombreCliente.trim().length > 0);
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget && !loading) onClose();
       }}
     >
-      <div 
+      <div
         className="w-full max-w-lg bg-[#0F172A] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -155,7 +155,7 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
                   required
                   value={nombreCliente}
                   onChange={(e) => setNombreCliente(e.target.value)}
-                  placeholder="Ej. Pedro Infante"
+                  placeholder="Ej. Anahi Hernandez"
                   className="w-full bg-[#0B111E] border border-[#24324D] rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
                 />
               </div>
@@ -191,27 +191,25 @@ function CobroVisitaModalContent({ onClose, onSuccess, socio }) {
               <button
                 type="button"
                 onClick={() => setMetodoPago('efectivo')}
-                className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${
-                  metodoPago === 'efectivo'
+                className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${metodoPago === 'efectivo'
                     ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-950/20'
                     : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
-                }`}
+                  }`}
               >
                 <Banknote className="w-4 h-4" />
-                <span>💵 Efectivo</span>
+                <span>Efectivo</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMetodoPago('transferencia')}
-                className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${
-                  metodoPago === 'transferencia'
+                className={`flex items-center justify-center gap-2 p-3.5 rounded-xl border font-semibold text-sm transition-all ${metodoPago === 'transferencia'
                     ? 'bg-purple-500/10 border-purple-500 text-purple-400 shadow-md shadow-purple-950/20'
                     : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:border-slate-700 hover:text-white'
-                }`}
+                  }`}
               >
                 <ArrowRightLeft className="w-4 h-4" />
-                <span>📱 Transferencia</span>
+                <span>Transferencia</span>
               </button>
             </div>
           </div>
