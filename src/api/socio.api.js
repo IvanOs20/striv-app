@@ -1,4 +1,4 @@
-import api from './axios';
+import { publicApi } from './axios';
 
 export const socioApi = {
   /**
@@ -8,10 +8,11 @@ export const socioApi = {
    */
   getCarnet: async (tokenQr) => {
     // Si baseURL es "http://localhost:4000/api", la ruta relativa debe ser "/public/socio/:token_qr"
-    const response = await api.get(`/public/socio/${tokenQr.trim()}`);
+    const response = await publicApi.get(`/public/socio/${tokenQr.trim()}`);
     // Retorna directamente el objeto contenido en response.data.data
     return response.data?.data || response.data;
   },
 };
 
 export default socioApi;
+

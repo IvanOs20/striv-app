@@ -1,248 +1,221 @@
-# STRYV Frontend — Single Page Application (SPA) & Terminal POS
+# STRYV Gym SaaS — Web Client
 
-Cliente web oficial para la plataforma **STRYV**, un sistema SaaS multi-tenant de alto rendimiento diseñado para la gestión integral de gimnasios, administración de membresías, control de inventario, terminal de Punto de Venta (POS) y validación de accesos de alta velocidad (Check-in) en mostrador.
+[![React 19](https://img.shields.io/badge/React-19.2.8-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.2.2-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-4.3.3-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Axios](https://img.shields.io/badge/Axios-1.20.0-5A29E4?logo=axios&logoColor=white)](https://axios-http.com/)
+[![Lucide Icons](https://img.shields.io/badge/Lucide_React-1.39.0-F56565)](https://lucide.dev/)
 
----
-
-## 1. Descripción General del Proyecto
-
-**STRYV Frontend** es una aplicación de una sola página (SPA) construida con **React 19** y **Vite 8**, orientada a ofrecer una experiencia ultrarrápida, fluida y resiliente para tres perfiles de usuario diferenciados:
-
-1. **Super Administrador de la Plataforma:** Gestión global de gimnasios clientes, monitoreo de métricas SaaS, extensiones de suscripción y kill-switch perimetral.
-2. **Administrador de Gimnasio (Dueño / Gerente):** Panel de control gerencial en tiempo real, catálogo de planes, inventario de productos, equipo de recepcionistas, padrón de socios y auditoría de cortes de caja.
-3. **Recepcionista / Operador de Mostrador:** Terminal POS táctil optimizada para pantallas táctiles y lectores de código de barras/QR USB HID, registro rápido de socios, cobro de visitas, ventas de mostrador en 1 clic y arqueo de turnos.
-4. **Socio (Público / Mobile-First):** Carnet digital responsivo con código QR dinámico de alta resolución para acceso al gimnasio sin necesidad de instalar aplicaciones nativas.
+Cliente web oficial para la plataforma **STRYV**, un ecosistema SaaS multi-tenant de alto rendimiento diseñado para la administración integral de gimnasios, control de inventario y membresías, terminal de Punto de Venta (POS) táctil y validación de accesos en mostrador de alta velocidad (Check-in).
 
 ---
 
-## 2. Stack Tecnológico
+## 1. Arquitectura de Seguridad: Token Dividido (Split Token)
 
-| Capa / Componente | Tecnología | Versión | Descripción y Justificación |
-| :--- | :--- | :---: | :--- |
-| **Core Framework** | React | `v19.2.8` | Motor reactivo con soporte de Server-Ready JSX y arquitectura de componentes moderna. |
-| **Runtime DOM** | React DOM | `v19.2.8` | Manejador de renderizado cliente para navegadores web y PWA. |
-| **Build Tool & Bundler** | Vite | `v8.2.2` | Empaquetador de última generación con Hot Module Replacement (HMR) instantáneo. |
-| **Enrutamiento** | React Router DOM | `v7.18.3` | Enrutamiento declarativo cliente, soporte de rutas anidadas y guardianes de acceso síncronos. |
-| **Estilos & UI** | Tailwind CSS | `v4.3.3` | Motor de utilidades CSS integrado con `@tailwindcss/vite` de alto rendimiento. |
-| **Cliente HTTP** | Axios | `v1.20.0` | Cliente para consumo de APIs REST con interceptores de autenticación JWT y corte SaaS. |
-| **Iconografía** | Lucide React | `v1.39.0` | Set de iconos vectoriales SVG limpios, consistentes y personalizables. |
-| **Generador QR** | qrcode.react | `v4.2.0` | Renderizado vectorial SVG de códigos QR para credenciales digitales y altas de socios. |
-| **Escáner de Cámara** | html5-qrcode | `v2.3.8` | Lector de códigos QR vía WebRTC para recepción en dispositivos con cámara web/móvil. |
-| **Notificaciones** | Sonner | `v2.0.8` | Sistema reactivo de Toasts para retroalimentación no bloqueante en pantalla. |
-| **Utilidades de Clases** | clsx / tailwind-merge | `v2.1` / `v3.6` | Fusión condicional y resolución de conflictos en clases dinámicas de Tailwind. |
-| **Linter Estático** | Oxlint | `v1.81.0` | Analizador estático de código JavaScript/React ultrarrápido en Rust. |
-
----
-
-## 3. Sistema de Diseño (Design System: Dark Minimalist Blue)
-
-La interfaz de STRYV implementa una estética moderna, limpia y de alto contraste basada en el paradigma **Dark Minimalist Blue**, diseñada para reducir la fatiga visual de los cajeros en turnos prolongados y maximizar la legibilidad de métricas financieras:
-
-### Paleta Cromática y Superficies
-
-* **Canvas de Fondo Base:** `#0B111E` (Gris azulado ultra oscuro).
-* **Superficies y Tarjetas Contenedoras:** `#162032` (Azul medianoche profundo).
-* **Bordes y Delimitadores:** `#24324D` (Borde sutil de baja saturación).
-* **Acentos Primarios:**
-  * **Azul Eléctrico (`#0066FF`):** Botones principales, estados de foco y llamados a la acción (CTA).
-  * **Azul Neón / Cyan (`#00D2FF`):** Precios, indicadores clave de desempeño (KPIs) y bordes activos.
-  * **Púrpura Vibrante (`#8B5CF6`):** Cobros por transferencia y operaciones especiales.
-
-### Semáforo de Acceso POS y Carnet Digital
-
-La validación de socios en recepción y en el carnet digital móvil opera bajo un código de color estandarizado y universal:
+El cliente implementa la **Arquitectura de Token Dividido (Split Token Architecture)** para desacoplar el ciclo de vida de la sesión y erradicar por completo la superficie de exposición ante ataques de Scripting Entre Sitios (XSS).
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       SEMÁFORO DE ACCESO AL GIMNASIO                        │
-├───────────────────┬─────────────┬───────────────────────────────────────────┤
-│ Estado            │ Código Hex  │ Significado Operativo                     │
-├───────────────────┼─────────────┼───────────────────────────────────────────┤
-│ 🟢 Vigente        │ #10B981     │ Acceso permitido; membresía activa.       │
-│ 🔴 Vencido        │ #EF4444     │ Acceso denegado; requiere renovación.     │
-│ ⚫ Baja / Bloqueo  │ #64748B     │ Baja administrativa; acceso inhabilitado. │
-└───────────────────┴─────────────┴───────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                   SPLIT TOKEN EN EL CLIENTE                                      │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   1. accessToken (15 min)  ──► Memoria RAM Volátil (JavaScript Closure + React AuthContext)      │
+│                                (Inmune a exfiltración persistente mediante XSS)                  │
+│                                                                                                  │
+│   2. refreshToken (7 días) ──► Cookie First-Party Segura (HttpOnly, Secure, SameSite=Lax)        │
+│                                (Administrada por el navegador, opaca para el código JS)          │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Principios Clave de Blindaje
+* **Cero Persistencia de JWT en Storage:** Se eliminó cualquier llamada a `localStorage.setItem('token', ...)` o `sessionStorage`. Ni el token de acceso ni el de renovación quedan expuestos a lecturas desde la consola o scripts de terceros.
+* **Closure en Memoria:** `memoryAccessToken` reside exclusivamente en el ámbito léxico de [`src/api/axios.js`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/api/axios.js) y en el estado reactivo de [`src/context/AuthContext.jsx`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/context/AuthContext.jsx).
+* **Intercambio Seguro Cross-Domain:** Todas las peticiones salientes configuran `withCredentials: true`, permitiendo la transmisión automática y segura de la cookie de renovación entre `https://striv.site` y `https://api.striv.site`.
+
+---
+
+## 2. Mecanismo Anticolisión en Axios (Queue / Mutex Concurrency)
+
+Para evitar condiciones de carrera (*race conditions*) y desconexiones accidentales cuando múltiples widgets o peticiones fallan simultáneamente al expirar el `accessToken` (a los 15 minutos de inactividad), el cliente implementa un patrón **Mutex / Queue** en el interceptor de Axios:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant UI as Componentes React (POS / Dashboard)
+    participant Axios as Interceptor Axios (src/api/axios.js)
+    participant Queue as Cola de Espera (failedQueue)
+    participant Backend as Backend API (/api/auth/refresh)
+
+    Note over UI,Backend: Minuto 15:01 — Expiración natural del accessToken
+    UI->>Axios: Petición A: GET /api/admin/dashboard
+    UI->>Axios: Petición B: GET /api/recepcion/corte/resumen
+    UI->>Axios: Petición C: GET /api/admin/planes
+
+    Axios-->>Backend: Petición A recibe 401 Unauthorized
+    Note over Axios: isRefreshing = false -> isRefreshing = true
+    Axios->>Backend: Dispara POST /api/auth/refresh (con Cookie HttpOnly)
+
+    Axios-->>Queue: Petición B recibe 401 -> Encola en failedQueue
+    Axios-->>Queue: Petición C recibe 401 -> Encola en failedQueue
+
+    Backend-->>Axios: 200 OK: { accessToken: "nuevo_jwt_15min" }
+    Note over Axios: setMemoryToken(nuevoToken) + processQueue(null, nuevoToken)
+
+    Queue->>Axios: Reintenta Petición B con nuevo token
+    Queue->>Axios: Reintenta Petición C con nuevo token
+    Axios->>Backend: Reintenta Petición A con nuevo token
+
+    Backend-->>UI: Todas las peticiones responden 200 OK
+    Note over UI: Sin parpadeos ni pérdidas en el carrito de ventas
+```
+
+### Garantías Técnicas del Interceptor
+1. **Prevención de Bucles Infinitos:** La propiedad `originalRequest._retry = true` y el filtro `!url.includes('/auth/')` impiden que llamadas fallidas de autenticación vuelvan a ingresar a la cola.
+2. **Drenado Garantizado:** `processQueue(error, token)` vacía y reinicia `failedQueue = []` tanto en respuestas exitosas como en rechazos, evitando fugas de memoria o promesas colgadas.
+3. **Cierre de Sesión Controlado:** Si `/auth/refresh` falla (la cookie expiró o fue revocada), se rechazan las promesas encoladas, se purga la memoria y se redirige limpiamente a `/login?expired=true`.
+
+---
+
+## 3. Ciclo de Vida: Persistencia ante F5 y Arranque en Frío
+
+Al recargar la página con **F5** o abrir una pestaña nueva, la memoria RAM de JavaScript se vacía. El cliente implementa un ciclo de hidratación transparente sin parpadeos (*flickering*):
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                               CICLO DE INICIALIZACIÓN DE SESIÓN                                  │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   1. Arranque en Frío  ──► AuthContext inicializa con cargando = true y token = null             │
+│                                                                                                  │
+│   2. ProtectedRoute    ──► Detecta cargando === true y renderiza SplashScreen ("Verificando...") │
+│                            (Bloquea redirecciones prematuras hacia /login)                       │
+│                                                                                                  │
+│   3. useEffect Montaje ──► Emite POST /api/auth/refresh con la cookie HttpOnly                    │
+│                            ├── 200 OK: Hidrata token en RAM, guarda perfil y cargando = false   │
+│                            └── 401 Error: Limpia estados locales y cargando = false              │
+│                                                                                                  │
+│   4. Resolución UI     ──► ProtectedRoute renderiza la vista solicitada o redirige a /login     │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 4. Arquitectura de Seguridad, Sesión y Resiliencia en el Cliente
+## 4. Control de Acceso por Roles (RBAC) y Anti-Tampering
 
-### A. Guardián de Rutas y RBAC Síncrono (`ProtectedRoute.jsx`)
-* Valida el estado de autenticación (`isAuthenticated`) y el arreglo de `rolesPermitidos` antes de montar cualquier componente hijo o `<Outlet />`.
-* **Prevención de Fuga Visual (Anti-Flash):** Si un usuario con rol `recepcion` intenta ingresar a `/admin/*` o `/superadmin/*`, es redirigido sincrónicamente a `/recepcion`, evitando renderizados fugaces de datos administrativos confidenciales.
-* Redirección inteligente al dashboard correspondiente según el rol almacenado.
+El componente [`src/components/common/ProtectedRoute.jsx`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/components/common/ProtectedRoute.jsx) administra la navegación por roles y la integridad de las rutas cliente:
 
-### B. Ciclo de Vida y Manejo de Sesión (`AuthContext.jsx`)
-* Hidratación sincrónica y defensiva desde `localStorage` al iniciar la aplicación.
-* **Cierre de Sesión Atómico (`logout`):** Purga `token`, `usuario` y el indicador de suscripción `saas_vencido_fecha` en `sessionStorage`, reinicia los estados en memoria a `null` y ejecuta `window.location.href = '/login'` para liberar completamente la memoria RAM del navegador.
+| Rol | Rutas Autorizadas | Redirección Predeterminada |
+| :--- | :--- | :--- |
+| **`superadmin`** | `/superadmin/*` | `/superadmin` |
+| **`admin`** | `/admin/*`, `/recepcion/*` | `/admin/dashboard` |
+| **`recepcion`** | `/recepcion/*` | `/recepcion` |
+| **Público** | `/login`, `/activar-cuenta`, `/olvido-password`, `/restablecer-password`, `/socio/:token_qr` | `/login` |
 
-### C. Interceptores de Red Globales (`src/api/axios.js`)
-* **Request Interceptor:** Inyecta automáticamente la cabecera `Authorization: Bearer <token>` en todas las peticiones salientes hacia endpoints protegidos.
-* **Response Interceptor 401 (Sesión Vencida):** Captura rechazos por token caducado, purga las credenciales y redirige limpiamente a `/login?expired=true` sin incurrir en bucles infinitos de navegación.
-* **Response Interceptor 403 (Bloqueo Perimetral SaaS):** Cuando el middleware del backend `verificarSaaS` detecta que el gimnasio está suspendido o vencido (`data.fecha_corte`), almacena la fecha en sesión y fuerza la navegación a la vista indestructible `/suscripcion-vencida`.
-
-### D. Límite de Error Global (`ErrorBoundary.jsx`)
-* Envoltura de clase React 19 colocada en la raíz (`src/main.jsx`).
-* Atrapa excepciones imprevistas en tiempo de ejecución (fallos de red, propiedades `undefined` en respuestas JSON atípicas) y despliega una interfaz de recuperación corporativa con botón **"Recargar Terminal"**, impidiendo pantallas en blanco (*white screens*).
-
-### E. Hardening de Producción (`vite.config.js`)
-* **Supresión Automática de Logs:** Configurado con `esbuild: { drop: isProd ? ['console', 'debugger'] : [] }` y `oxc: { drop: ... }` para eliminar trazas de depuración, tokens o payloads en las DevTools del navegador.
-* **Source Maps Deshabilitados:** `build: { sourcemap: false }` para evitar la ingeniería inversa sobre el código fuente original.
+### Inmunidad ante Manipulación en DevTools
+* Si un usuario modifica manualmente `localStorage.setItem('usuario', JSON.stringify({ rol: 'superadmin' }))`, el efecto de montaje inicial (`verificarSesionInicial`) sobrescribe inmediatamente el estado en memoria con el objeto de usuario auténtico validado por el backend (`data.user`), anulando cualquier intento de escalamiento de privilegios visual.
+* Las peticiones a la API validan estrictamente las declaraciones del token firmado en el servidor (`req.user.rol`), respondiendo `403 Forbidden` ante cualquier intento no autorizado.
 
 ---
 
-## 5. Módulos Funcionales por Rol
+## 5. Resiliencia Operativa y Experiencia en Mostrador (UX)
 
-### A. Módulo de Autenticación y Onboarding
-* **`/login`:** Inicio de sesión unificado para los 3 roles con detección reactiva de sesión expirada (`?expired=true`) y redirección condicionada.
-* **`/activar-cuenta`:** Formulario de definición de contraseña para administradores o recepcionistas invitados mediante enlace criptográfico (`?token=...`).
-* **`/olvido-password`:** Solicitud de enlace temporal de recuperación con respuesta neutral anti-enumeración de usuarios.
-* **`/restablecer-password`:** Restablecimiento de clave con validación de longitud y coincidencia.
-* **`/suscripcion-vencida`:** Pantalla de corte perimetral con fecha de vencimiento y enlaces directos de contacto a soporte por WhatsApp y correo.
+### A. Suspensión SaaS y Bloqueo Perimetral (HTTP 403)
+* Cuando el SuperAdmin suspende un gimnasio o la suscripción expira, el backend emite `HTTP 403` con la propiedad `fecha_corte`.
+* El interceptor de Axios almacena la fecha en `sessionStorage` y transfiere el flujo a [`/suscripcion-vencida`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/pages/SuscripcionVencida.jsx).
+* La vista informa al usuario la fecha de corte exacta y provee botones de contacto directo a soporte vía WhatsApp y correo corporativo.
 
-### B. Command Center del Super Admin (`/superadmin`)
-* **Layout Full-Width:** Vista maximizada sin menús laterales innecesarios.
-* **4 Tarjetas KPI Globales:** Total de gimnasios registrados, sucursales activas, suspendidas y alertas de corte próximo ($\le 5$ días).
-* **Directorio de Gimnasios:** Tabla interactiva con búsqueda por debounce, filtrado por estado y conteo en tiempo real del padrón de socios.
-* **Operaciones Rápidas:**
-  * *Kill-Switch:* Toggle instantáneo para suspender o reactivar el acceso SaaS de un gimnasio.
-  * *Modal de Renovación:* Selector de extensión de vigencia (+30, +60, +90 días) con cálculo proyectado de la nueva fecha de corte.
-  * *Alta de Sucursal:* Registro de nuevo gimnasio y despacho automático del correo de invitación al dueño.
+### B. Desacoplamiento de Rutas Públicas (`publicApi`)
+* La consulta del carnet digital móvil ([`src/api/socio.api.js`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/api/socio.api.js)) consume una instancia aislada `publicApi`.
+* No inyecta cabeceras `Authorization` ni activa colas de renovación en caso de error, permitiendo a los socios visualizar su credencial QR en `/socio/:token_qr` sin interferir con las sesiones del personal administrativo.
 
-### C. Panel del Administrador / Dueño de Gimnasio (`/admin`)
-* **Dashboard Gerencial (`/admin/dashboard`):** Monitor de ventas del turno en vivo, desglose de ingresos (Efectivo vs. Transferencia), padrón de socios (Vigentes vs. Vencidos) y alertas de inventario crítico ($\le 5$ piezas).
-* **Planes de Membresía (`/admin/planes`):** Catálogo de suscripciones con switch activo/inactivo, modal de alta/edición y conteo de planes vigentes.
-* **Inventario de Productos (`/admin/inventario`):** Gestión de productos de mostrador (suplementos, bebidas, accesorios) con control de existencias y precios.
-* **Equipo de Recepción (`/admin/recepcionistas`):** Invitación de recepcionistas por correo electrónico y switch de activación/suspensión de cuentas.
-* **Padrón de Socios (`/admin/socios`):** Buscador de clientes registrados con estatus de vigencia y acción exclusiva de baja administrativa definitiva.
-* **Historial de Cortes de Caja (`/admin/cortes`):** Auditoría inmutable de cierres de turno anteriores con paginación, filtros de fecha y desglose de cada venta congelada.
-
-### D. Terminal de Recepción & Punto de Venta (`/recepcion`)
-* **Lector de Código de Barras / QR:** Input con `autoFocus` permanente, detección automática del delimitador `Enter` y vaciado instantáneo del buffer para escaneos continuos de alta velocidad.
-* **Tarjeta de Validación de Acceso:** Renderizado heroico del socio con avatar, estatus en semáforo visual, días restantes y botones contextuales de renovación o cobro de visita.
-* **Punto de Venta Rápido (POS):** Grid de productos categorizados con badges de existencias, selector táctil de cantidad y confirmación de método de pago (*Efectivo* o *Transferencia*).
-* **Monitor Financiero de Turno:** Topbar fijo con reloj dinámico, balance en vivo de gaveta y botón de cierre de turno.
-* **Cierre de Caja y Arqueo:** Modal irreversible que congela las ventas del turno, calcula totales por método de pago y reinicia el mostrador en `$0.00`.
-
-### E. Carnet Digital del Socio (`/socio/:token_qr`)
-* **Ruta Pública Mobile-First:** Accesible para el socio desde cualquier smartphone sin autenticación.
-* **Generación de QR Vectorial:** Código QR nítido para presentar directamente en el escáner del mostrador.
-* **Estado de Membresía:** Contador de días restantes, fecha de vencimiento y botón para compartir carnet vía WhatsApp.
+### C. Prevención de Fugas de Memoria en Terminal POS
+* **Temporizadores de Semáforo:** Los componentes [`CheckInPermitido.jsx`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/components/recepcion/checkin/CheckInPermitido.jsx) y [`CheckInVencido.jsx`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/components/recepcion/checkin/CheckInVencido.jsx) limpian sus temporizadores (`clearTimeout`) al desmontarse o pausarse por apertura de modales, evitando ejecuciones superpuestas durante ráfagas de escaneo.
+* **Cámara WebRTC:** [`ScannerCamaraModal.jsx`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/src/components/recepcion/checkin/ScannerCamaraModal.jsx) detiene las pistas de video del hardware y destruye el lienzo de escaneo al cerrarse, liberando la cámara web para otras aplicaciones.
 
 ---
 
-## 6. Estructura de Directorios
+## 6. Estructura del Proyecto
 
 ```
 frontend/
 ├── public/
-│   ├── _redirects                  # Reglas de enrutamiento SPA para Cloudflare/Netlify/Render
-│   ├── favicon.svg                 # Isotipo oficial de Stryv
-│   └── icons.svg                   # Sprite de recursos visuales
+│   ├── _redirects                  # Reglas SPA para Cloudflare Pages, Netlify y Render
+│   ├── favicon.svg                 # Isotipo de la plataforma
+│   └── icons.svg                   # Sprite vectorial
 ├── src/
-│   ├── api/                        # Capa de comunicación HTTP con Axios
-│   │   ├── axios.js                # Instancia base e interceptores (Auth, 401, 403)
-│   │   ├── admin.api.js            # Endpoints del módulo de Administrador
-│   │   ├── recepcion.api.js        # Endpoints de mostrador, POS y check-in
-│   │   ├── socio.api.js            # Endpoint público de consulta de carnet
-│   │   └── superadmin.api.js       # Endpoints del panel SuperAdmin
-│   ├── components/                 # Componentes modulares clasificados por contexto
-│   │   ├── admin/                  # Tablas, headers y modales de administración
-│   │   │   ├── cortes/             # Historial y auditoría de cortes de caja
-│   │   │   ├── dashboard/          # KPIs y gráficos del dashboard gerencial
-│   │   │   ├── inventario/         # Catálogo y modales de productos
-│   │   │   ├── planes/             # Catálogo y modales de planes
-│   │   │   ├── recepcionistas/     # Gestión e invitación de recepcionistas
-│   │   │   └── socios/             # Padrón de socios y baja definitiva
-│   │   ├── auth/                   # Componentes de layouts y badges de inicio de sesión
-│   │   ├── common/                 # Componentes transversales (ProtectedRoute, ErrorBoundary)
-│   │   ├── public/                 # Componentes del Carnet Digital móvil
-│   │   ├── recepcion/              # Componentes de la Terminal POS y mostrador
-│   │   │   ├── checkin/            # Buscador QR, tarjeta heroica y cámara WebRTC
-│   │   │   ├── modales/            # Modales de venta, alta de socio, renovación y corte
-│   │   │   └── pos/                # Grid táctil de productos y feed de ventas
-│   │   └── superadmin/             # Tablas, métricas y modales del SuperAdmin
-│   ├── context/                    # Estado global de autenticación
-│   │   └── AuthContext.jsx         # Contexto, proveedor y hook `useAuth`
-│   ├── layouts/                    # Plantillas de estructura
-│   │   └── AdminLayout.jsx         # Layout con sidebar lateral y topbar para /admin
-│   ├── pages/                      # Vistas principales de enrutamiento
-│   │   ├── admin/                  # Páginas hijas de /admin (Dashboard, Planes, etc.)
-│   │   ├── dashboards/             # Envoltorios de dashboards por rol
+│   ├── api/                        # Capa de transporte y servicios HTTP
+│   │   ├── axios.js                # Instancias (api, publicApi), closure de token y cola de refresh
+│   │   ├── admin.api.js            # Servicios de administración (Dashboard, Planes, Inventario, Cortes)
+│   │   ├── recepcion.api.js        # Servicios de mostrador, cobros, check-in y arqueo
+│   │   ├── socio.api.js            # Consulta pública de carnet digital (publicApi)
+│   │   └── superadmin.api.js       # Servicios de gestión global de gimnasios
+│   ├── components/                 # Componentes clasificados por dominio
+│   │   ├── admin/                  # Tablas, métricas y modales administrativos
+│   │   ├── auth/                   # Layouts y badges de autenticación
+│   │   ├── common/                 # ProtectedRoute (con Splash Screen) y ErrorBoundary
+│   │   ├── public/                 # Carnet QR, badges de membresía y botón PWA
+│   │   ├── recepcion/              # Componentes del mostrador POS, semáforo y modales de venta
+│   │   └── superadmin/             # Tablas y modales del SuperAdmin
+│   ├── context/                    # Estado global React
+│   │   └── AuthContext.jsx         # Proveedor de autenticación, login, logout y refresh inicial
+│   ├── layouts/                    # Plantillas estructurales
+│   │   └── AdminLayout.jsx         # Sidebar y contenedor para /admin
+│   ├── pages/                      # Páginas y vistas principales
+│   │   ├── admin/                  # DashboardGerencial, Planes, Inventario, Socios, Cortes
+│   │   ├── dashboards/             # Envoltorios de acceso por rol
 │   │   ├── public/                 # CarnetDigital.jsx
 │   │   ├── recepcion/              # MostradorPOS.jsx
 │   │   ├── superadmin/             # DirectorioGimnasios.jsx
-│   │   ├── ActivateAccount.jsx     # Activación de cuenta por token
-│   │   ├── ForgotPassword.jsx      # Solicitud de recuperación
-│   │   ├── Login.jsx               # Inicio de sesión principal
-│   │   ├── ResetPassword.jsx       # Restablecimiento de contraseña
-│   │   └── SuscripcionVencida.jsx  # Vista de bloqueo SaaS 403
-│   ├── App.jsx                     # Definición declarativa de rutas y Toaster
-│   ├── index.css                   # Importación de Tailwind CSS v4 y fuentes
-│   └── main.jsx                    # Punto de entrada con ErrorBoundary y Providers
-├── .env.example                    # Plantilla de variables de entorno requeridas
-├── .gitignore                      # Reglas de exclusión de Git (incluye .env*)
-├── package.json                    # Manifiesto de dependencias y scripts
-├── vercel.json                     # Reglas de reescritura SPA para despliegue en Vercel
-└── vite.config.js                  # Configuración de compilación, plugins y drop de consola
+│   │   ├── ActivateAccount.jsx     # Activación con contraseña por token
+│   │   ├── ForgotPassword.jsx      # Solicitud anti-enumeración de recuperación
+│   │   ├── Login.jsx               # Inicio de sesión seguro
+│   │   ├── ResetPassword.jsx       # Restablecimiento de credenciales
+│   │   └── SuscripcionVencida.jsx  # Bloqueo perimetral SaaS
+│   ├── App.jsx                     # Enrutamiento declarativo y Toaster
+│   ├── index.css                   # Tailwind CSS v4 y fuentes
+│   └── main.jsx                    # Punto de entrada de la aplicación
+├── .env.example                    # Plantilla de variables de entorno
+├── package.json                    # Dependencias y scripts de compilación
+├── vercel.json                     # Reglas de reescritura SPA para Vercel
+└── vite.config.js                  # Configuración de Vite, plugins y drop de consola en build
 ```
 
 ---
 
-## 7. Variables de Entorno y Configuración de Hosting
+## 7. Configuración, Variables de Entorno y Despliegue
 
-### Variables de Entorno (`.env.example` vs `.env`)
+### Variables de Entorno (`.env`)
 
-El cliente requiere conocer la URL base del backend para emitir peticiones HTTP:
+Crea un archivo `.env` en la raíz del frontend tomando como base `.env.example`:
 
-```bash
+```env
 # ==============================================================================
-# STRYV FRONTEND - VARIABLES DE ENTORNO
+# STRYV FRONTEND — VARIABLES DE ENTORNO
 # ==============================================================================
 # URL base de la API Backend (sin barra final)
 # Local: http://localhost:4000/api
-# Producción: https://gym-backend.onrender.com/api o https://api.tudominio.com/api
-VITE_API_URL=http://localhost:tu/api
+# Producción: https://api.striv.site/api
+VITE_API_URL=https://api.striv.site/api
 ```
 
 > [!IMPORTANT]
-> **Configuración en el Panel de Hosting (Vercel, Render o Cloudflare Pages):**  
-> Al crear el proyecto en la nube, debes ingresar a la sección **Environment Variables** y agregar:
-> * **Key:** `VITE_API_URL`
-> * **Value:** `https://tu-backend-desplegado.com/api` *(la URL HTTPS pública de tu API)*.
-
-### Soporte Universal de Reescritura SPA (Prevención de 404)
-
-Las aplicaciones SPA con rutas cliente requieren que el servidor estático entregue siempre `index.html` ante cualquier ruta profunda (`/recepcion`, `/admin/dashboard`, `/socio/:token_qr`). El proyecto incluye soporte preconfigurado:
-
-1. **Para Vercel:** Gestionado automáticamente mediante [`vercel.json`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/vercel.json):
-   ```json
-   {
-     "rewrites": [
-       { "source": "/(.*)", "destination": "/index.html" }
-     ]
-   }
-   ```
-2. **Para Cloudflare Pages, Netlify y Render (Static Site):** Gestionado mediante [`public/_redirects`](file:///c:/Users/ivanc/Downloads/Frontend%20Gym/frontend/public/_redirects) (se copia a `dist/` al compilar):
-   ```text
-   /*    /index.html   200
-   ```
+> **Dominio y Cookies Cross-Site:**  
+> Para que las cookies `HttpOnly` se transmitan en producción, el backend debe emitir `refreshToken` con `Domain=.striv.site` o compartir el mismo dominio base que el cliente web (`https://striv.site`).
 
 ---
 
-## 8. Comandos de Operación
-
-Todos los comandos se ejecutan desde el directorio `frontend/`:
+## 8. Comandos de Desarrollo y Compilación
 
 ```bash
-# 1. Instalar dependencias del proyecto
+# 1. Instalar dependencias
 npm install
 
-# 2. Iniciar servidor de desarrollo local con Hot Reload (http://localhost:5173)
+# 2. Iniciar servidor de desarrollo local (http://localhost:5173)
 npm run dev
 
-# 3. Ejecutar análisis estático y validación de código con Oxlint
+# 3. Validar código y estilos con linter estático
 npm run lint
 
 # 4. Compilar bundle optimizado para producción en /dist
@@ -254,4 +227,4 @@ npm run preview
 
 ---
 
-**STRYV SaaS Platform** — Construido con los más altos estándares de rendimiento, seguridad y resiliencia para la industria fitness.
+**STRYV SaaS Platform** — Diseñado con los más altos estándares de rendimiento, seguridad de sesión y resiliencia para la industria fitness.

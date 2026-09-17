@@ -45,27 +45,31 @@ function EditarGimnasioModalContent({
 
     setIsSubmitting(true);
     try {
-      // Intentar actualizar vía endpoint o fallback optimista
-      try {
-        await superAdminService.actualizarGimnasio(gimnasio.id, {
-          nombre: nombreGimnasio.trim(),
-          telefono: telefono.trim() || null,
-          nombre_admin: nombreDueno.trim(),
-          email_admin: correo.trim().toLowerCase(),
-        });
-      } catch (err) {
-        // Si el endpoint PUT aún no está en la base de datos, registramos y permitimos feedback
-        console.warn('Endpoint PUT superadmin no disponible o respondió:', err?.message);
-      }
+      const payload = {
+        nombre: nombreGimnasio.trim(),
+        telefono: telefono.trim() || null,
+        nombre_admin: nombreDueno.trim(),
+        email_admin: correo.trim().toLowerCase(),
+      };
 
-      toast.success('Datos actualizados correctamente', {
-        description: `La información de ${nombreGimnasio} ha sido guardada.`,
+      const res = await superAdminService.actualizarGimnasio(gimnasio.id, payload);
+
+      toast.success(res?.mensaje || 'Gimnasio actualizado correctamente', {
+        description: `La información de "${nombreGimnasio.trim()}" ha sido guardada.`,
       });
 
-      onSuccess?.();
+      if (typeof onSuccess === 'function') {
+        onSuccess();
+      }
       onClose();
-    } catch {
-      toast.error('No se pudo guardar la información.');
+    } catch (err) {
+      console.error('Error al actualizar gimnasio:', err);
+      const mensajeError =
+        err?.response?.data?.error ||
+        err?.response?.data?.mensaje ||
+        'No se pudo actualizar la información del gimnasio.';
+
+      toast.error('Error al guardar cambios', { description: mensajeError });
     } finally {
       setIsSubmitting(false);
     }

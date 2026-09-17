@@ -1,12 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect } from 'react';
-import api from '../api/axios';
+import api, { setMemoryToken } from '../api/axios';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // Hidratación defensiva sincrónica desde localStorage
-  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
+  // Estado del token estrictamente en memoria RAM
+  const [token, setToken] = useState(null);
   const [usuario, setUsuario] = useState(() => {
     try {
       const stored = localStorage.getItem('usuario');
@@ -16,24 +16,37 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(true);
 
-  // Mantiene sincronizado localStorage si cambia el estado
+  // Verificación de sesión en frío / persistencia ante recarga (F5)
   useEffect(() => {
-    if (token) {
-      localStorage.setItem('token', token);
-    } else {
-      localStorage.removeItem('token');
-    }
-  }, [token]);
+    const verificarSesionInicial = async () => {
+      try {
+        const { data } = await api.post('/auth/refresh');
+        const nuevoToken = data?.accessToken || data?.token;
+        const userProfile = data?.user || data?.usuario;
 
-  useEffect(() => {
-    if (usuario) {
-      localStorage.setItem('usuario', JSON.stringify(usuario));
-    } else {
-      localStorage.removeItem('usuario');
-    }
-  }, [usuario]);
+        if (nuevoToken) {
+          setToken(nuevoToken);
+          setMemoryToken(nuevoToken);
+        }
+        if (userProfile) {
+          setUsuario(userProfile);
+          localStorage.setItem('usuario', JSON.stringify(userProfile));
+        }
+      } catch {
+        setToken(null);
+        setMemoryToken(null);
+        setUsuario(null);
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+      } finally {
+        setCargando(false);
+      }
+    };
+
+    verificarSesionInicial();
+  }, []);
 
   /**
    * Iniciar sesión con email y password
@@ -45,23 +58,24 @@ export function AuthProvider({ children }) {
       const response = await api.post('/auth/login', { email, password });
       const resData = response.data;
 
-      // Soporte flexible para { token, usuario } o { data: { token, usuario } }
-      const receivedToken = resData.token || resData.data?.token;
+      // Soporte para accessToken / token y user / usuario
+      const receivedToken = resData.accessToken || resData.token || resData.data?.accessToken || resData.data?.token;
       const receivedUser = resData.usuario || resData.user || resData.data?.usuario || resData.data?.user;
 
       if (!receivedToken || !receivedUser) {
         throw new Error('La respuesta del servidor no contiene credenciales válidas.');
       }
 
-      localStorage.setItem('token', receivedToken);
-      localStorage.setItem('usuario', JSON.stringify(receivedUser));
-
       setToken(receivedToken);
+      setMemoryToken(receivedToken);
       setUsuario(receivedUser);
+      localStorage.setItem('usuario', JSON.stringify(receivedUser));
 
       return {
         token: receivedToken,
+        accessToken: receivedToken,
         usuario: receivedUser,
+        user: receivedUser,
       };
     } finally {
       setCargando(false);
@@ -69,17 +83,23 @@ export function AuthProvider({ children }) {
   };
 
   /**
-   * Cerrar sesión y limpiar credenciales
+   * Cerrar sesión y limpiar credenciales tanto en cliente como en servidor
    */
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
-    sessionStorage.removeItem('saas_vencido_fecha');
-    setToken(null);
-    setUsuario(null);
-    window.location.href = '/login';
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch (e) {
+      console.warn('Error al revocar cookie de sesión en backend:', e);
+    } finally {
+      setToken(null);
+      setMemoryToken(null);
+      setUsuario(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      sessionStorage.removeItem('saas_vencido_fecha');
+      window.location.href = '/login';
+    }
   };
-
 
   const value = {
     token,
@@ -102,3 +122,4 @@ export function useAuth() {
   }
   return context;
 }
+
