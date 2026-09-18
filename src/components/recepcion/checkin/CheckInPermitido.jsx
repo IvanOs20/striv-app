@@ -20,6 +20,43 @@ function formatearFecha(fechaStr) {
 }
 
 /**
+ * Obtiene los días restantes de vigencia de forma defensiva:
+ * 1. Prioriza 'socio.dias_restantes' si el backend ya lo calculó (flujo QR/búsqueda).
+ * 2. Si no viene provisto, calcula la diferencia en días naturales a partir de 'socio.fecha_vencimiento' (flujo registro nuevo).
+ */
+function obtenerDiasRestantes(socio) {
+  if (
+    socio?.dias_restantes !== undefined &&
+    socio?.dias_restantes !== null &&
+    !isNaN(Number(socio.dias_restantes))
+  ) {
+    return Math.max(0, Math.floor(Number(socio.dias_restantes)));
+  }
+
+  if (!socio?.fecha_vencimiento) return 0;
+
+  try {
+    // Normalizar a YYYY-MM-DD para evitar desfases de huso horario UTC vs Local
+    const fechaStr = String(socio.fecha_vencimiento).split('T')[0];
+    const partes = fechaStr.split('-').map(Number);
+    if (partes.length !== 3) return 0;
+
+    const [year, month, day] = partes;
+    const vencimiento = new Date(year, month - 1, day);
+    vencimiento.setHours(0, 0, 0, 0);
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    const diffMs = vencimiento.getTime() - hoy.getTime();
+    const dias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    return Math.max(0, dias);
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * Pantalla Verde Heroica: Acceso Permitido / Socio Vigente
  *
  * @param {{
@@ -54,7 +91,7 @@ export default function CheckInPermitido({ socio, onReset, pausado = false }) {
     .join('');
   const idCorto = String(socio.id || '0000').slice(-4);
   const fechaVencimiento = formatearFecha(socio.fecha_vencimiento);
-  const diasRestantes = Math.max(0, Number(socio.dias_restantes || 0));
+  const diasRestantes = obtenerDiasRestantes(socio);
 
   return (
     <div className="bg-[#0E2320] border-2 border-[#10B981] rounded-2xl p-5 lg:p-6 h-full min-h-0 flex-1 flex flex-col justify-between shadow-2xl shadow-emerald-950/60 animate-in zoom-in-95 duration-200 select-none">
