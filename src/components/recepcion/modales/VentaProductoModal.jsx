@@ -171,26 +171,24 @@ function VentaProductoModalContent({ producto, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={() => setMetodoPago('efectivo')}
-                className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                  metodoPago === 'efectivo'
+                className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${metodoPago === 'efectivo'
                     ? 'bg-emerald-950/40 border-[#10B981] text-[#10B981] shadow-[0_0_10px_rgba(16,185,129,0.2)]'
                     : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:text-slate-200'
-                }`}
+                  }`}
               >
-                <span>💵</span>
+
                 <span>Efectivo</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMetodoPago('transferencia')}
-                className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                  metodoPago === 'transferencia'
+                className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${metodoPago === 'transferencia'
                     ? 'bg-purple-950/40 border-[#8B5CF6] text-[#8B5CF6] shadow-[0_0_10px_rgba(139,92,246,0.2)]'
                     : 'bg-[#0B111E] border-[#24324D] text-slate-400 hover:text-slate-200'
-                }`}
+                  }`}
               >
-                <span>📱</span>
+
                 <span>Transferencia</span>
               </button>
             </div>
