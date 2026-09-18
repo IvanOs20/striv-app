@@ -52,7 +52,6 @@ export default function CheckInPermitido({ socio, onReset, pausado = false }) {
     .slice(0, 2)
     .map((p) => p.charAt(0).toUpperCase())
     .join('');
-  const planNombre = socio.plan_nombre || socio.plan?.nombre || 'General';
   const idCorto = String(socio.id || '0000').slice(-4);
   const fechaVencimiento = formatearFecha(socio.fecha_vencimiento);
   const diasRestantes = Math.max(0, Number(socio.dias_restantes || 0));
@@ -73,7 +72,7 @@ export default function CheckInPermitido({ socio, onReset, pausado = false }) {
               {nombre}
             </h3>
             <p className="text-xs text-emerald-200/80 font-mono mt-0.5">
-              Plan: {planNombre} · ID #{idCorto}
+              ID #{idCorto}
             </p>
           </div>
         </div>
